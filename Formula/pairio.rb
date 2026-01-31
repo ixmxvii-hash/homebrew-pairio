@@ -9,11 +9,14 @@ class Pairio < Formula
   depends_on :xcode => ["16.0", :build]
 
   def install
+    # Build with sandbox disabled for SPM compatibility
     system "xcodebuild", "-workspace", "Pairio.xcworkspace",
                          "-scheme", "Pairio",
                          "-configuration", "Release",
                          "-derivedDataPath", "build",
                          "-destination", "platform=macOS",
+                         "-skipPackagePluginValidation",
+                         "-disableSandbox",
                          "CODE_SIGN_IDENTITY=-",
                          "CODE_SIGNING_ALLOWED=YES",
                          "build"
@@ -21,25 +24,16 @@ class Pairio < Formula
     prefix.install "build/Build/Products/Release/Pairio.app"
   end
 
-  def post_install
-    # Create symlink in /Applications for easier access
-    app_path = prefix/"Pairio.app"
-    target = Pathname.new("/Applications/Pairio.app")
-
-    if app_path.exist? && !target.exist?
-      ohai "Creating symlink in /Applications..."
-      system "ln", "-sf", app_path, "/Applications/Pairio.app"
-    end
-  end
-
   def caveats
     <<~EOS
       Pairio has been installed to:
         #{prefix}/Pairio.app
 
-      To launch, use Spotlight (⌘+Space) and search for "Pairio",
-      or run:
+      To launch, run:
         open #{prefix}/Pairio.app
+
+      Or copy to Applications:
+        cp -R #{prefix}/Pairio.app /Applications/
 
       Pairio runs in the menu bar - look for the headphone icon.
     EOS
